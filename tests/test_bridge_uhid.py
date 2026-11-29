@@ -59,7 +59,7 @@ def test_apdu_round_trips_through_hidraw():
     pages = [
         d["usage_page"] for d in hid.enumerate(VENDOR) if d["serial_number"] == "0001"
     ]
-    assert pages == [0xFFA0]
+    assert pages == [0xFF00]
     device = hid.Device(path=_paths()[0])
     device.write(encode(APDU)[0])
     report = device.read(REPORT_SIZE, timeout=5000)
