@@ -5,10 +5,11 @@ import socket
 from datetime import datetime
 from pathlib import Path
 
-from ledger_rig import framing, rig, uhid
+from ledger_rig import framing, uhid
 
 VENDOR = 0x2C97
 OPENED = b"\x90\x00"
+CONTROL = Path("/tmp/ledger-rig")
 
 log = logging.getLogger(__name__)
 
@@ -37,7 +38,7 @@ class Bridge:
             socket.create_connection(self.address) as sock,
             socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as control,
         ):
-            rig.LOGS.mkdir(exist_ok=True)
+            CONTROL.mkdir(exist_ok=True)
             path.unlink(missing_ok=True)
             control.bind(str(path))
             fd = os.open("/dev/uhid", os.O_RDWR)
@@ -59,7 +60,7 @@ def control(serial: str, command: str) -> None:
 
 
 def _control_path(serial: str) -> Path:
-    return rig.LOGS / f"bridge-{serial}.sock"
+    return CONTROL / f"bridge-{serial}.sock"
 
 
 def _serve(

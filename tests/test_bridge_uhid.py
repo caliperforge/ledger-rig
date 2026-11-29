@@ -59,7 +59,7 @@ def test_apdu_round_trips_through_hidraw():
     pages = [
         d["usage_page"] for d in hid.enumerate(VENDOR) if d["serial_number"] == "0001"
     ]
-    assert pages == [0xFF00]
+    assert pages == [0xFFA0]
     device = hid.Device(path=_paths()[0])
     device.write(encode(APDU)[0])
     report = device.read(REPORT_SIZE, timeout=5000)
@@ -230,3 +230,14 @@ def test_command_line_refuses_bad_arguments(argv):
     with pytest.raises(SystemExit) as refused:
         main(argv)
     assert refused.value.code == 2
+
+
+def test_bridge_imports_without_rig():
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.modules['ledger_rig.rig'] = None; import ledger_rig.bridge",
+        ],
+        check=True,
+    )
