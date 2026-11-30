@@ -3,7 +3,7 @@ import logging
 import os
 
 from ledger_rig import buttons, rig
-from ledger_rig.bridge import Bridge, control
+from ledger_rig.bridge import MODELS, Bridge, control
 from ledger_rig.hold import hold, node
 from ledger_rig.seeds import SEEDS
 
@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None) -> None:
     bridge.add_argument("--serial", required=True)
     bridge.add_argument("--locked", action="store_true")
     bridge.add_argument("--dashboard", action="store_true")
+    bridge.add_argument("--model", choices=MODELS, default="nanosp")
     up = commands.add_parser("up")
     up.add_argument("--count", type=int, required=True)
     up.add_argument("--app", required=True)
@@ -82,7 +83,14 @@ def main(argv: list[str] | None = None) -> None:
         return
     host, port = args.apdu
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    Bridge(host, port, args.serial, locked=args.locked, dashboard=args.dashboard).run()
+    Bridge(
+        host,
+        port,
+        args.serial,
+        model=args.model,
+        locked=args.locked,
+        dashboard=args.dashboard,
+    ).run()
 
 
 if __name__ == "__main__":

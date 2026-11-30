@@ -10,6 +10,13 @@ from ledger_rig import framing, uhid
 VENDOR = 0x2C97
 OPENED = b"\x90\x00"
 CONTROL = Path("/tmp/ledger-rig")  # noqa: S108
+# https://github.com/LedgerHQ/ts-libs/blob/ee6443dcf742f07f1c27bf9ac740f3d58a4f8346/libs/devices/src/index.ts
+MODELS: dict[str, tuple[int, str]] = {
+    "nanosp": (0x5011, "Ledger Nano S Plus"),
+    "nanox": (0x4011, "Ledger Nano X"),
+    "stax": (0x6011, "Ledger Stax"),
+    "flex": (0x7011, "Ledger Flex"),
+}
 
 log = logging.getLogger(__name__)
 
@@ -20,15 +27,13 @@ class Bridge:
         apdu_host: str,
         apdu_port: int,
         serial: str,
-        pid: int = 0x5011,
-        name: str = "Ledger Nano S Plus",
+        model: str = "nanosp",
         locked: bool = False,
         dashboard: bool = False,
     ) -> None:
         self.address = (apdu_host, apdu_port)
         self.serial = serial
-        self.pid = pid
-        self.name = name
+        self.pid, self.name = MODELS[model]
         self.locked = locked
         self.dashboard = dashboard
 

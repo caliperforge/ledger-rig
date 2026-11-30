@@ -45,11 +45,12 @@ python -m ledger_rig reject 0000
 ```sh
 sudo python -m ledger_rig bridge --apdu 127.0.0.1:9999 --serial 0001
 sudo python -m ledger_rig bridge --apdu 127.0.0.1:9999 --serial 0001 --dashboard
+sudo python -m ledger_rig bridge --apdu 127.0.0.1:9999 --serial 0001 --model stax
 sudo python -m ledger_rig unlock 0001
 sudo python -m ledger_rig lock 0001
 ```
 
-`9999` is the Speculos APDU port. Run one bridge per device, each with its own `--serial`.
+`9999` is the Speculos APDU port. Run one bridge per device, each with its own `--serial`. `--model` is `nanosp` (default), `nanox`, `stax` or `flex`, and sets the device's Ledger PID and product name.
 
 ## Locked
 
@@ -85,7 +86,7 @@ It exits once the APDU socket closes.
 - Linux only, with root for uhid
 - hidraw behaviour only, not USB descriptors or macOS IOKit
 - At most 8 devices
-- Nano S Plus only
+- `up` runs Nano S Plus only
 - Dashboard mode emulates only the hidraw path change on app launch, not the USB PID change
 
 ## Tests
