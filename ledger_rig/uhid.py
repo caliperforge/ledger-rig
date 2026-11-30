@@ -7,12 +7,7 @@ UHID_INPUT2 = 12
 EVENT_SIZE = 4376
 
 # vendor usage page 0xFF00, 64-byte input and output reports
-REPORT_DESCRIPTOR = bytes.fromhex(
-    "0600ff 0901 a101"
-    " 0903 1500 26ff00 7508 9540 8108"
-    " 0904 1500 26ff00 7508 9540 9108"
-    " c0"
-)
+REPORT_DESCRIPTOR = bytes.fromhex("0600ff 0901 a101 0903 1500 26ff00 7508 9540 8108 0904 1500 26ff00 7508 9540 9108 c0")
 
 
 def create2(name: str, serial: str, vendor: int, product: int) -> bytes:

@@ -9,7 +9,7 @@ from ledger_rig import framing, uhid
 
 VENDOR = 0x2C97
 OPENED = b"\x90\x00"
-CONTROL = Path("/tmp/ledger-rig")
+CONTROL = Path("/tmp/ledger-rig")  # noqa: S108
 
 log = logging.getLogger(__name__)
 
@@ -45,9 +45,7 @@ class Bridge:
             create = uhid.create2(self.name, self.serial, VENDOR, self.pid)
             try:
                 os.write(fd, create)
-                _serve(
-                    fd, sock, control, self.locked, create if self.dashboard else None
-                )
+                _serve(fd, sock, control, self.locked, create if self.dashboard else None)
             finally:
                 os.write(fd, uhid.destroy())
                 os.close(fd)
@@ -71,7 +69,8 @@ def _serve(
     recreate: bytes | None,
 ) -> None:
     decoder = framing.Decoder()
-    while sock not in (ready := select.select([fd, sock, control], [], [])[0]):
+    watched: list[int | socket.socket] = [fd, sock, control]
+    while sock not in (ready := select.select(watched, [], [])[0]):
         if control in ready:
             locked = control.recv(16) == b"lock"
         if fd not in ready:
@@ -85,6 +84,7 @@ def _serve(
         if apdu is None:
             continue
         log.info("%s -> %d %s", _now(), len(apdu), apdu[:16].hex())
+        reply: bytes | None
         if locked:
             reply = b"\x55\x15"
         elif recreate is not None:
@@ -93,9 +93,7 @@ def _serve(
             reply = _exchange(sock, apdu)
         if reply is None:
             return
-        log.info(
-            "%s <- %d %s %s", _now(), len(reply), reply[-2:].hex(), reply[:16].hex()
-        )
+        log.info("%s <- %d %s %s", _now(), len(reply), reply[-2:].hex(), reply[:16].hex())
         for chunk in framing.encode(reply):
             os.write(fd, uhid.input2(chunk))
         if recreate is not None and reply == OPENED:

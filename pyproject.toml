@@ -25,10 +25,11 @@ Changelog = "https://github.com/caliperforge/ledger-rig/blob/main/CHANGELOG.md"
 Issues = "https://github.com/caliperforge/ledger-rig/issues"
 
 [project.optional-dependencies]
-test = ["pytest", "ruff", "hid", "pyyaml"]
+test = ["pytest", "ruff", "hid", "pyyaml", "mypy", "codespell"]
 
 [tool.ruff]
 target-version = "py311"
+extend-exclude = ["ledger_rig/bridge.py", "ledger_rig/uhid.py", "ledger_rig/framing.py"]
 
 [tool.pytest.ini_options]
 markers = ["uhid: needs root and /dev/uhid"]

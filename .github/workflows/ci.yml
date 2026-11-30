@@ -3,13 +3,16 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     env:
       SOLANA_APP_TAG: af6ed454f0ed39cad8a5e1bca544ced18350a403
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
       - uses: actions/cache@v4
         id: solana-app
         with:
@@ -21,6 +24,10 @@ jobs:
       - run: pip install -e ".[test]" solders==0.27.0
       - run: ruff check .
       - run: ruff format --check .
+      - run: ruff check --line-length 130 --select E,F,I,B,UP,RUF,S ledger_rig/bridge.py ledger_rig/uhid.py ledger_rig/framing.py
+      - run: ruff format --check --line-length 130 ledger_rig/bridge.py ledger_rig/uhid.py ledger_rig/framing.py
+      - run: mypy ledger_rig/bridge.py ledger_rig/uhid.py ledger_rig/framing.py
+      - run: codespell ledger_rig/bridge.py ledger_rig/uhid.py ledger_rig/framing.py
       - run: pytest
       - run: sudo apt-get install -y -qq libhidapi-hidraw0
       - run: sudo modprobe uhid
