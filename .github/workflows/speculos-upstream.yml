@@ -23,7 +23,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: cp -r ledger-rig/upstream/speculos/. speculos/
         working-directory: .
-      - run: pip install ruff==0.15.20 mypy==1.13.0
+      - run: pip install ruff==0.15.20 mypy==1.13.0 types-requests
       - run: ruff check tools/uhid-bridge.py tests/test_uhid_bridge.py
       - run: ruff format --check tools/uhid-bridge.py tests/test_uhid_bridge.py
       - run: mypy tools/uhid-bridge.py tests/test_uhid_bridge.py
