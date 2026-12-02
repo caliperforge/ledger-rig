@@ -23,11 +23,12 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: cp -r ledger-rig/upstream/speculos/. speculos/
         working-directory: .
-      - run: python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml', 'rb'))['project']['dependencies']))" > requirements.txt
-      - run: pip install -r requirements.txt pytest ruff==0.15.20 mypy==1.13.0
+      - run: pip install ruff==0.15.20 mypy==1.13.0
       - run: ruff check tools/uhid-bridge.py tests/test_uhid_bridge.py
       - run: ruff format --check tools/uhid-bridge.py tests/test_uhid_bridge.py
       - run: mypy tools/uhid-bridge.py tests/test_uhid_bridge.py
+      - run: python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml', 'rb'))['project']['dependencies']))" > requirements.txt
+      - run: pip install -r requirements.txt pytest
       - run: sudo modprobe uhid
       - run: test -c /dev/uhid
       - run: sudo env PYTHONPATH=. "$(which python)" -m pytest -rs tests/test_uhid_bridge.py
