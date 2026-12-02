@@ -32,5 +32,6 @@ target-version = "py311"
 extend-exclude = ["ledger_rig/bridge.py", "ledger_rig/uhid.py", "ledger_rig/framing.py", "upstream"]
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
 markers = ["uhid: needs root and /dev/uhid"]
 addopts = "-m 'not uhid'"

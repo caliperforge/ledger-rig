@@ -1,0 +1,33 @@
+name: speculos-upstream
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    defaults:
+      run:
+        working-directory: speculos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ledger-rig
+      - uses: actions/checkout@v4
+        with:
+          repository: LedgerHQ/speculos
+          ref: 140d1a6ee34d8a3bf8c72a04bec9c94f658eb495
+          path: speculos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: cp -r ledger-rig/upstream/speculos/. speculos/
+        working-directory: .
+      - run: python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml', 'rb'))['project']['dependencies']))" > requirements.txt
+      - run: pip install -r requirements.txt pytest ruff==0.15.20 mypy==1.13.0
+      - run: ruff check tools/uhid-bridge.py tests/test_uhid_bridge.py
+      - run: ruff format --check tools/uhid-bridge.py tests/test_uhid_bridge.py
+      - run: mypy tools/uhid-bridge.py tests/test_uhid_bridge.py
+      - run: sudo modprobe uhid
+      - run: test -c /dev/uhid
+      - run: sudo env PYTHONPATH=. "$(which python)" -m pytest -rs tests/test_uhid_bridge.py
