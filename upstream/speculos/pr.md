@@ -20,4 +20,4 @@ sudo modprobe uhid
 sudo env PYTHONPATH=. "$(which python)" -m pytest -rs tests/test_uhid_bridge.py
 ```
 
-Licence: waiting on the CEO.
+Contributed under the repository's licence.

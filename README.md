@@ -110,3 +110,5 @@ sudo "$(which python)" -m pytest -m uhid
 ## License
 
 MIT
+
+[upstream/speculos/](upstream/speculos/README.md) is the exception.

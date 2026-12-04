@@ -1,0 +1,1 @@
+The files in this folder are staged copies of a contribution to [LedgerHQ/speculos](https://github.com/LedgerHQ/speculos/pull/701). They import Speculos code and are offered under Speculos's licence, not this repository's MIT licence.

@@ -12,11 +12,12 @@ def test_files_lists_every_staged_file():
     body = (STAGED / "pr.md").read_text()
     files = body.split("\n## Files\n")[1].split("\n## ")[0]
     listed = set(re.findall(r"^- `([^`]+)`", files, re.MULTILINE))
-    assert listed == {str(path.relative_to(STAGED)) for path in _staged()} - {"pr.md"}
+    staged = {str(path.relative_to(STAGED)) for path in _staged()}
+    assert listed == staged - {"pr.md", "README.md"}
 
 
-def test_licence_waits_on_the_ceo():
-    text = "\n".join(path.read_text() for path in _staged())
+def test_licence_line_is_contributed_under_speculos_licence():
+    staged = [path for path in _staged() if path != STAGED / "README.md"]
+    text = "\n".join(path.read_text() for path in staged)
     lines = [line for line in text.splitlines() if "licen" in line.lower()]
-    assert lines
-    assert all("waiting on the CEO" in line for line in lines)
+    assert lines == ["Contributed under the repository's licence."]
